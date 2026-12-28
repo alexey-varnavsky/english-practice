@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d09">
+<title>English Practice</title>
+<style>
+:root{--bg:#080d09;--panel:#111b14;--panel2:#17251b;--green:#58c878;--green2:#2f8f4d;--text:#edf5ef;--muted:#9aab9e;--line:#26392b;--red:#ef7777;--amber:#e7b65d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button,input{font:inherit}button{cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:#0b120d;border-bottom:1px solid var(--line);padding:14px max(18px,calc((100% - 900px)/2));display:flex;align-items:center;justify-content:space-between}
+.brand{font-size:19px;font-weight:750;letter-spacing:.2px}.brand span{color:var(--green)}.topstat{font-size:13px;color:var(--muted)}
+main{max-width:900px;margin:0 auto;padding:24px 18px 60px}.eyebrow{color:var(--green);font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+h1{font-size:clamp(27px,5vw,38px);line-height:1.15;margin:8px 0 10px}h2{font-size:23px;margin:0 0 12px}h3{font-size:17px;margin:0 0 8px}p{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px;margin-top:24px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:19px;text-align:left;color:var(--text);width:100%;transition:.15s}
+.card:hover{border-color:var(--green2);background:var(--panel2)}.card .symbol{font-size:25px;margin-bottom:13px}.card p{font-size:14px;margin:5px 0 0}.card .progress{color:var(--green);font-size:12px;margin-top:14px}
+.btn{border:0;border-radius:10px;background:var(--green2);color:white;font-weight:700;padding:12px 18px}.btn:hover{background:#3ba85c}.btn.secondary{background:#1b2b20;border:1px solid var(--line);color:var(--text)}.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--muted)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:15px 0}
+.back{color:var(--green);border:0;background:none;padding:0 0 18px;font-weight:650}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.pill{border:1px solid var(--line);background:#101811;color:var(--muted);border-radius:999px;padding:7px 12px;font-size:13px}.pill.active{background:#183522;border-color:var(--green2);color:#b8f2c7}
+.prompt{font-size:clamp(24px,5vw,34px);font-weight:700;line-height:1.3;margin:20px 0}
+.answer{width:100%;background:#0b130d;color:var(--text);border:1px solid var(--green2);border-radius:12px;padding:15px;font-size:18px;outline:none}.answer:focus{box-shadow:0 0 0 3px #2f8f4d33}
+.feedback{padding:13px 15px;border-radius:11px;margin-top:13px}.feedback.good{background:#12301c;color:#b7f1c5;border:1px solid #286b3b}.feedback.bad{background:#321b1b;color:#ffd0d0;border:1px solid #743737}
+.hint{color:var(--muted);font-size:14px}.progressbar{height:7px;background:#1e2b21;border-radius:9px;overflow:hidden;margin:12px 0}.progressbar span{display:block;height:100%;background:var(--green);width:0}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}th,td{padding:11px 9px;text-align:left;border:1px solid var(--line)}th{background:#17251b;color:#a9e8b7}td{background:#0e160f}
+.tag{display:inline-block;color:#aee7ba;background:#173421;border-radius:6px;padding:2px 7px;font-size:12px}
+.word{font-weight:750;color:var(--green)}.small{font-size:13px;color:var(--muted)}
+.choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}.choice{padding:15px;border-radius:11px;border:1px solid var(--line);background:#111b14;color:var(--text);font-size:18px}.choice:hover{border-color:var(--green)}
+.hidden{display:none!important}
+footer{text-align:center;color:#68796d;font-size:12px;padding:20px}
+@media(max-width:520px){main{padding:20px 14px 45px}.panel{padding:16px}.choice{font-size:16px;padding:13px}}
+</style>
+</head>
+<body>
+<header><div class="brand">ENGLISH <span>PRACTICE</span></div><div class="topstat" id="headerStats">Lesson 1 · Your progress</div></header>
+<main id="app"></main>
+<footer>English Practice · Built around your real life and teaching work</footer>
+<script>
+const $=s=>document.querySelector(s);
+const saved=JSON.parse(localStorage.getItem('ep-progress')||'{"done":[],"verbsDone":[],"mistakes":0}');
+function persist(){localStorage.setItem('ep-progress',JSON.stringify(saved));}
+const lessons=[
+// Present Simple: affirmative
+["Я преподаю гитару онлайн.","I teach guitar online.","present","affirmative"],
+["Я обычно начинаю урок с разминки.","I usually start the lesson with a warm-up.","present","affirmative"],
+["Мои ученики практикуются дома.","My students practise at home.","present","affirmative","My students practice at home."],
+["Я отправляю домашнее задание после урока.","I send homework after the lesson.","present","affirmative"],
+["Она играет эту песню очень хорошо.","She plays this song very well.","present","affirmative"],
+["Мы изучаем новые аккорды на уроках.","We learn new chords in lessons.","present","affirmative"],
+["Я объясняю упражнения простыми словами.","I explain exercises in simple words.","present","affirmative"],
+["Мой ученик часто задаёт вопросы.","My student often asks questions.","present","affirmative"],
+["Я работаю со взрослыми начинающими.","I work with adult beginners.","present","affirmative"],
+["Он хочет научиться играть пальцами.","He wants to learn fingerstyle.","present","affirmative"],
+["Я обычно даю ученикам короткие упражнения.","I usually give students short exercises.","present","affirmative"],
+["Мои уроки проходят онлайн.","My lessons take place online.","present","affirmative"],
+// Present negative
+["Я не преподаю фортепиано.","I don't teach piano.","present","negative"],
+["Мои ученики не всегда занимаются каждый день.","My students don't always practise every day.","present","negative","My students don't always practice every day."],
+["Он не знает этот аккорд.","He doesn't know this chord.","present","negative"],
+["Я не тороплю своих учеников.","I don't rush my students.","present","negative"],
+["Она не играет эту песню быстро.","She doesn't play this song fast.","present","negative"],
+["Мы не используем ноты на каждом уроке.","We don't use sheet music in every lesson.","present","negative"],
+["Я не отправляю домашнее задание каждый день.","I don't send homework every day.","present","negative"],
+["Мой ученик не понимает это упражнение.","My student doesn't understand this exercise.","present","negative"],
+// Present questions
+["Ты играешь на гитаре?","Do you play guitar?","present","question"],
+["Твои ученики практикуются каждый день?","Do your students practise every day?","present","question","Do your students practice every day?"],
+["Он знает эти аккорды?","Does he know these chords?","present","question"],
+["Ты обычно даёшь домашнее задание?","Do you usually give homework?","present","question"],
+["Она любит играть эту песню?","Does she like playing this song?","present","question"],
+["Тебе нравится учить взрослых?","Do you enjoy teaching adults?","present","question"],
+// Past affirmative
+["Вчера я провёл два урока.","I taught two lessons yesterday.","past","affirmative"],
+["Мой ученик выучил новую песню.","My student learned a new song.","past","affirmative","My student learnt a new song."],
+["Мы начали урок с разминки.","We started the lesson with a warm-up.","past","affirmative"],
+["Я отправил тебе видео.","I sent you a video.","past","affirmative"],
+["Она сыграла эту песню очень хорошо.","She played this song very well.","past","affirmative"],
+["Я объяснил упражнение ещё раз.","I explained the exercise again.","past","affirmative"],
+["Он сделал большой прогресс.","He made a lot of progress.","past","affirmative"],
+["Мы обсудили его музыкальные цели.","We discussed his musical goals.","past","affirmative"],
+["Я услышал эту песню по радио.","I heard this song on the radio.","past","affirmative"],
+["Мой ученик пришёл на урок вовремя.","My student came to the lesson on time.","past","affirmative"],
+// Past negative
+["Я не работал вчера.","I didn't work yesterday.","past","negative"],
+["Он не понял объяснение.","He didn't understand the explanation.","past","negative"],
+["Мы не закончили упражнение.","We didn't finish the exercise.","past","negative"],
+["Она не практиковалась на этой неделе.","She didn't practise this week.","past","negative","She didn't practice this week."],
+["Я не видел твоё сообщение.","I didn't see your message.","past","negative"],
+["Мой ученик не сделал домашнее задание.","My student didn't do the homework.","past","negative"],
+// Past questions
+["Ты занимался вчера?","Did you practise yesterday?","past","question","Did you practice yesterday?"],
+["Ты видел моё сообщение?","Did you see my message?","past","question"],
+["Он выучил эту песню?","Did he learn this song?","past","question"],
+["Вы хорошо провели урок?","Did you have a good lesson?","past","question"],
+["Она пришла вовремя?","Did she arrive on time?","past","question"],
+["Ты отправил домашнее задание?","Did you send the homework?","past","question"],
+// Future affirmative
+["Завтра я проведу урок онлайн.","I will teach a lesson online tomorrow.","future","affirmative","I'll teach a lesson online tomorrow."],
+["Мы начнём с простого упражнения.","We will start with a simple exercise.","future","affirmative","We'll start with a simple exercise."],
+["Я отправлю тебе материалы после урока.","I will send you the materials after the lesson.","future","affirmative","I'll send you the materials after the lesson."],
+["Ты быстро освоишь этот аккорд.","You will learn this chord quickly.","future","affirmative","You'll learn this chord quickly."],
+["На следующей неделе мы разучим новую песню.","We will learn a new song next week.","future","affirmative","We'll learn a new song next week."],
+["Я помогу тебе с этим упражнением.","I will help you with this exercise.","future","affirmative","I'll help you with this exercise."],
+// Future negative
+["Завтра у меня не будет уроков.","I won't have lessons tomorrow.","future","negative","I will not have lessons tomorrow."],
+["Мы не будем торопиться.","We won't rush.","future","negative","We will not rush."],
+["Я не забуду отправить тебе видео.","I won't forget to send you the video.","future","negative","I will not forget to send you the video."],
+["Он не будет заниматься сегодня.","He won't practise today.","future","negative","He will not practise today.","He won't practice today."],
+// Future questions
+["Ты будешь заниматься сегодня?","Will you practise today?","future","question","Will you practice today?"],
+["Мы начнём сейчас?","Will we start now?","future","question"],
+["Ты отправишь мне запись?","Will you send me the recording?","future","question"],
+["Он придёт на следующий урок?","Will he come to the next lesson?","future","question"],
+["Ты сможешь сыграть эту песню?","Will you be able to play this song?","future","question"],
+// Useful everyday and teaching sentences, distributed among tenses
+["Я часто слушаю подкасты.","I often listen to podcasts.","present","affirmative"],
+["Я люблю обсуждать музыку.","I enjoy discussing music.","present","affirmative"],
+["Ты понимаешь, что я имею в виду?","Do you understand what I mean?","present","question"],
+["Я не уверен в этом.","I'm not sure about that.","present","negative"],
+["Вчера я долго гулял.","I went for a long walk yesterday.","past","affirmative"],
+["Я купил новую камеру.","I bought a new camera.","past","affirmative"],
+["Ты когда-нибудь пробовал это приложение?","Have you ever tried this app?","past","question"],
+["Я не ожидал такого результата.","I didn't expect this result.","past","negative"],
+["Я скоро вернусь.","I will be back soon.","future","affirmative"],
+["Думаю, тебе понравится эта песня.","I think you'll like this song.","future","affirmative"],
+["Мы поговорим об этом позже.","We'll talk about it later.","future","affirmative"],
+["Ты будешь свободен в пятницу?","Will you be free on Friday?","future","question"],
+["Я не смогу провести урок в воскресенье.","I won't be able to teach on Sunday.","future","negative"],
+["Она обычно играет эту часть медленно.","She usually plays this part slowly.","present","affirmative"],
+["Попробуй сыграть ещё раз.","Try playing it again.","present","affirmative"],
+["Ты можешь сыграть это медленнее?","Can you play it more slowly?","present","question"],
+["Я покажу тебе другой способ.","I'll show you another way.","future","affirmative"],
+["Ты хорошо справился сегодня.","You did a great job today.","past","affirmative"],
+["Я заметил, что твой ритм стал лучше.","I noticed that your rhythm got better.","past","affirmative"],
+["Мы можем попробовать другую аппликатуру.","We can try a different fingering.","present","affirmative"],
+["Не волнуйся, мы будем двигаться постепенно.","Don't worry, we'll take it step by step.","future","affirmative"],
+["Я обычно заканчиваю урок короткой песней.","I usually finish the lesson with a short song.","present","affirmative"],
+["Ты хочешь продолжить эту тему?","Do you want to continue with this topic?","present","question"],
+["Я подготовлю для тебя новый план.","I'll prepare a new plan for you.","future","affirmative"],
+["Он не занимался на прошлой неделе.","He didn't practise last week.","past","negative","He didn't practice last week."]
+];
+const verbs=[
+["быть","be","was / were"],["становиться","become","became"],["начинать","begin","began"],["ломать","break","broke"],["приносить","bring","brought"],["покупать","buy","bought"],["приходить","come","came"],["делать","do","did"],["пить","drink","drank"],["есть","eat","ate"],["чувствовать","feel","felt"],["находить","find","found"],["получать","get","got"],["давать","give","gave"],["идти","go","went"],["иметь","have","had"],["слышать","hear","heard"],["знать","know","knew"],["оставлять","leave","left"],["делать / создавать","make","made"],["платить","pay","paid"],["бежать","run","ran"],["говорить","say","said"],["видеть","see","saw"],["посылать","send","sent"],["сидеть","sit","sat"],["спать","sleep","slept"],["говорить","speak","spoke"],["брать","take","took"],["учить / преподавать","teach","taught"],["думать","think","thought"],["понимать","understand","understood"],["писать","write","wrote"]
+];
+const app=$("#app");
+let mode="home",idx=0,filter="all",verbIdx=0,verbChoices=[];
+function headerStats(){let n=saved.done.length;$("#headerStats").textContent=`${n}/${lessons.length} sentences completed`;}
+function home(){mode="home";headerStats();app.innerHTML=`
+<div class="eyebrow">Your personal English trainer</div><h1>Build natural English, one sentence at a time.</h1><p>Grammar practice based on your teaching work and everyday life.</p>
+<div class="grid">
+<button class="card" onclick="openPractice()"><div class="symbol">✍️</div><h2>Continue lesson</h2><p>Translate Russian sentences into English. Practise present, past and future simple.</p><div class="progress">${saved.done.length} / ${lessons.length} completed</div></button>
+<button class="card" onclick="showGrammar()"><div class="symbol">▦</div><h2>Grammar guide</h2><p>Visual tables for affirmative, negative and question forms.</p><div class="progress">Open reference</div></button>
+<button class="card" onclick="startVerbs()"><div class="symbol">↔</div><h2>Irregular verbs</h2><p>Practise the second form of common irregular verbs.</p><div class="progress">${saved.verbsDone.length} / ${verbs.length} learned</div></button>
+<button class="card" onclick="showWords()"><div class="symbol">▤</div><h2>Useful phrases</h2><p>Vocabulary for lessons, feedback and everyday communication.</p><div class="progress">Phrase collection</div></button>
+</div>
+<div class="panel"><div class="row between"><h3>Your progress</h3><strong class="word">${Math.round(saved.done.length/lessons.length*100)}%</strong></div><div class="progressbar"><span style="width:${saved.done.length/lessons.length*100}%"></span></div><div class="small">${saved.mistakes} correction attempts recorded. Your progress is saved on this device.</div></div>`;}
+function back(){home();}
+function openPractice(){mode="practice";idx=lessons.findIndex((x,i)=>!saved.done.includes(i));if(idx<0)idx=0;filter="all";practice();}
+function practice(){let item=lessons[idx];let total=saved.done.length;app.innerHTML=`
+<button class="back" onclick="home()">← Back to lesson</button>
+<div class="eyebrow">Lesson 1 · Sentence practice</div><div class="row between"><h1>Translate the sentence</h1><span class="tag">${idx+1} / ${lessons.length}</span></div>
+<div class="pills"><button class="pill ${filter==='all'?'active':''}" onclick="setFilter('all')">All</button><button class="pill ${filter==='present'?'active':''}" onclick="setFilter('present')">Present</button><button class="pill ${filter==='past'?'active':''}" onclick="setFilter('past')">Past</button><button class="pill ${filter==='future'?'active':''}" onclick="setFilter('future')">Future</button></div>
+<div class="panel"><div class="row between"><span class="tag">${item[2]} · ${item[3]}</span><span class="small">${total} completed</span></div><div class="prompt">${item[0]}</div>
+<input class="answer" id="answer" placeholder="Type your English translation..." autocomplete="off" autocapitalize="off">
+<div class="row between" style="margin-top:14px"><button class="btn" onclick="checkAnswer()">Check answer</button><button class="btn ghost" onclick="showHint()">Hint</button></div><div id="feedback"></div><div id="hint" class="hint"></div></div>
+<div class="progressbar"><span style="width:${total/lessons.length*100}%"></span></div><div class="small">Completed: ${total} · Mistakes: ${saved.mistakes}</div>`;
+$("#answer").addEventListener("keydown",e=>{if(e.key==="Enter")checkAnswer()});}
+function setFilter(f){filter=f;let candidates=lessons.map((x,i)=>({x,i})).filter(o=>f==="all"||o.x[2]===f);let next=candidates.find(o=>!saved.done.includes(o.i));idx=next?next.i:candidates[0].i;practice();}
+function norm(s){return s.toLowerCase().trim().replace(/[.!?,]/g,"").replace(/\s+/g,"").replace(/[’]/g,"'");}
+function checkAnswer(){let val=$("#answer").value.trim();if(!val)return;let item=lessons[idx],accepted=[item[1],...item.slice(4)].map(norm);let fb=$("#feedback");if(accepted.includes(norm(val))){if(!saved.done.includes(idx)){saved.done.push(idx);persist()}fb.className="feedback good";fb.innerHTML=`<strong>✓ Well done!</strong><br>${item[1]}<div class="row" style="margin-top:12px"><button class="btn" onclick="nextSentence()">Next sentence →</button><button class="btn secondary" onclick="home()">Lesson menu</button></div>`;headerStats();}else{saved.mistakes++;persist();fb.className="feedback bad";fb.innerHTML=`<strong>Not quite. Try again.</strong><br>Check the word order and the verb form. Correct the sentence yourself, then check again.`;$("#answer").focus();}}
+function nextSentence(){let start=idx;for(let k=1;k<=lessons.length;k++){let j=(start+k)%lessons.length;if((filter==="all"||lessons[j][2]===filter)&&!saved.done.includes(j)){idx=j;practice();return;}}fbDone();}
+function fbDone(){app.innerHTML=`<div class="panel"><div class="eyebrow">Lesson complete</div><h1>Well done!</h1><p>You have completed all sentences in this lesson.</p><button class="btn" onclick="home()">Back to lesson menu</button></div>`;}
+function showHint(){let x=lessons[idx];$("#hint").textContent=`Structure: ${x[3]==='question'?'Auxiliary + subject + verb + rest':x[3]==='negative'?'Subject + auxiliary + not + base verb':'Subject + verb + rest'}. Tense: ${x[2]}.`;}
+function showGrammar(){mode="grammar";app.innerHTML=`
+<button class="back" onclick="home()">← Back to lesson</button><div class="eyebrow">Lesson 1 · Grammar guide</div><h1>Simple tenses</h1><p>Three basic time frames and three sentence types.</p>
+<div class="panel"><h2>Present Simple</h2><p>Habits, routines and facts.</p><table><tr><th>Type</th><th>I / You / We / They</th><th>He / She / It</th></tr><tr><td>Affirmative</td><td>I play</td><td>She plays</td></tr><tr><td>Negative</td><td>I don't play</td><td>She doesn't play</td></tr><tr><td>Question</td><td>Do you play?</td><td>Does she play?</td></tr></table><p class="small">After does / doesn't, use the base verb: Does she play? She doesn't play.</p></div>
+<div class="panel"><h2>Past Simple</h2><p>Completed actions in the past.</p><table><tr><th>Type</th><th>Structure</th><th>Example</th></tr><tr><td>Affirmative</td><td>Subject + V2</td><td>I played / I went</td></tr><tr><td>Negative</td><td>Subject + didn't + V1</td><td>I didn't play</td></tr><tr><td>Question</td><td>Did + subject + V1?</td><td>Did you play?</td></tr></table><p class="small">After did / didn't, use the base verb.</p></div>
+<div class="panel"><h2>Future Simple</h2><p>Predictions, decisions and future actions.</p><table><tr><th>Type</th><th>Structure</th><th>Example</th></tr><tr><td>Affirmative</td><td>Subject + will + V1</td><td>I will play</td></tr><tr><td>Negative</td><td>Subject + won't + V1</td><td>I won't play</td></tr><tr><td>Question</td><td>Will + subject + V1?</td><td>Will you play?</td></tr></table></div>
+<div class="panel"><h2>Verb forms</h2><p>V1 = base form · V2 = past form</p><p>Regular verbs: play → played. Irregular verbs: go → went.</p></div>`;}
+function startVerbs(){mode="verbs";verbIdx=0;verbQuestion();}
+function verbQuestion(){let v=verbs[verbIdx%verbs.length];let pool=verbs.filter((x,i)=>i!==verbIdx%verbs.length).sort(()=>Math.random()-.5).slice(0,3).map(x=>x[2]);verbChoices=[v[2],...pool].sort(()=>Math.random()-.5);app.innerHTML=`
+<button class="back" onclick="home()">← Back to lesson</button><div class="eyebrow">Lesson 1 · Irregular verbs</div><div class="row between"><h1>Choose the past form</h1><span class="tag">${verbIdx+1} / ${verbs.length}</span></div>
+<div class="panel" style="text-align:center;padding:35px 18px"><div class="small">Translate the verb</div><div class="prompt">${v[0]}</div><div class="choice-grid">${verbChoices.map(c=>`<button class="choice" onclick="checkVerb('${c.replace(/'/g,"\\'")}')">${c}</button>`).join('')}</div><div id="verbFeedback"></div></div><div class="small">${saved.verbsDone.length} verbs answered correctly</div>`;}
+function checkVerb(c){let v=verbs[verbIdx%verbs.length],fb=$("#verbFeedback");if(c===v[2]){if(!saved.verbsDone.includes(verbIdx%verbs.length))saved.verbsDone.push(verbIdx%verbs.length);persist();fb.className="feedback good";fb.innerHTML=`✓ Correct! <strong>${v[1]} → ${v[2]}</strong><br><button class="btn" style="margin-top:12px" onclick="verbIdx++;verbQuestion()">Next verb →</button>`;}else{fb.className="feedback bad";fb.innerHTML=`Not quite. Try again. Remember: ${v[1]} is the base form.`;}}
+function showWords(){app.innerHTML=`<button class="back" onclick="home()">← Back to lesson</button><div class="eyebrow">Useful vocabulary</div><h1>Words for your teaching work</h1><p>Starter collection. We will expand this with useful phrases for praise, feedback and instructions.</p><div class="panel"><table><tr><th>English</th><th>Russian</th></tr>${[["Good job!","Отличная работа!"],["That's much better.","Так гораздо лучше."],["You're getting better.","У тебя получается всё лучше."],["Try it more slowly.","Попробуй сыграть медленнее."],["Let's try that again.","Давай попробуем ещё раз."],["Keep going.","Продолжай."],["That sounded smoother.","Это прозвучало плавнее."],["You got it!","У тебя получилось!"],["Relax your hand.","Расслабь кисть."],["Let's take it step by step.","Давай двигаться постепенно."]].map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`).join("")}</table></div>`;}
+home();
+</script>
+</body>
+</html>
