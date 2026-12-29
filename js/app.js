@@ -2,146 +2,112 @@ const $=s=>document.querySelector(s);
 const saved=JSON.parse(localStorage.getItem('ep-progress')||'{"done":[],"verbsDone":[],"mistakes":0}');
 function persist(){localStorage.setItem('ep-progress',JSON.stringify(saved));}
 const lessons=[
-// Present Simple: affirmative
 ["Я преподаю гитару.","I teach guitar.","present","affirmative"],
-["Я не преподаю гитару.","I don't teach guitar.","present","negative"],
-["Ты преподаёшь гитару?","Do you teach guitar?","present","question"],
-["Я преподавал гитару.","I taught guitar.","past","affirmative"],
-["Я не преподавал гитару.","I didn't teach guitar.","past","negative"],
-["Ты преподавал гитару?","Did you teach guitar?","past","question"],
-["Я буду преподавать гитару.","I will teach guitar.","future","affirmative","I'll teach guitar."],
-["Я не буду преподавать гитару.","I won't teach guitar.","future","negative","I will not teach guitar."],
-["Ты будешь преподавать гитару?","Will you teach guitar?","future","question"],
-["Он преподаёт гитару.","He teaches guitar.","present","affirmative"],
-// Present negative
-["Я не преподаю фортепиано.","I don't teach piano.","present","negative"],
-["Мои ученики не всегда занимаются каждый день.","My students don't always practice every day.","present","negative","My students don't always practice every day."],
+["Она играет на пианино.","She plays piano.","present","affirmative"],
+["Мы изучаем песню.","We learn a song.","present","affirmative"],
+["Мои ученики практикуют гаммы.","My students practice scales.","present","affirmative"],
+["Он читает ноты.","He reads music.","present","affirmative"],
+["Я отправляю домашнее задание.","I send homework.","present","affirmative"],
+["Ты слушаешь музыку.","You listen to music.","present","affirmative"],
+["Они играют аккорды.","They play chords.","present","affirmative"],
+["Мой ученик знает эту песню.","My student knows this song.","present","affirmative"],
+["Она записывает видео.","She records videos.","present","affirmative"],
+["Я хвалю своих учеников.","I praise my students.","present","affirmative"],
+["Он проверяет домашнее задание.","He checks homework.","present","affirmative"],
+["Мы обсуждаем музыку.","We discuss music.","present","affirmative"],
+["Они смотрят видео.","They watch videos.","present","affirmative"],
+["Я не практикую гаммы.","I don't practice scales.","present","negative"],
+["Он не играет эту песню.","He doesn't play this song.","present","negative"],
+["Мы не используем табулатуру.","We don't use tabs.","present","negative"],
+["Она не читает ноты.","She doesn't read music.","present","negative"],
+["Мои ученики не пропускают уроки.","My students don't miss lessons.","present","negative"],
+["Ты не отправляешь записи.","You don't send recordings.","present","negative"],
 ["Он не знает этот аккорд.","He doesn't know this chord.","present","negative"],
-["Я не тороплю своих учеников.","I don't rush my students.","present","negative"],
-["Она не играет эту песню быстро.","She doesn't play this song fast.","present","negative"],
-["Мы не используем ноты на каждом уроке.","We don't use sheet music in every lesson.","present","negative"],
-["Я не отправляю домашнее задание каждый день.","I don't send homework every day.","present","negative"],
-["Мой ученик не понимает это упражнение.","My student doesn't understand this exercise.","present","negative"],
-// Present questions
-["Ты играешь на гитаре?","Do you play guitar?","present","question"],
-["Твои ученики практикуются каждый день?","Do your students practice every day?","present","question","Do your students practice every day?"],
-["Он знает эти аккорды?","Does he know these chords?","present","question"],
-["Ты обычно даёшь домашнее задание?","Do you usually give homework?","present","question"],
-["Она любит играть эту песню?","Does she like playing this song?","present","question"],
-["Тебе нравится учить взрослых?","Do you enjoy teaching adults?","present","question"],
-// Past affirmative
-["Вчера я провёл два урока.","I taught two lessons yesterday.","past","affirmative"],
-["Мой ученик выучил новую песню.","My student learned a new song.","past","affirmative","My student learnt a new song."],
-["Мы начали урок с разминки.","We started the lesson with a warm-up.","past","affirmative"],
-["Я отправил тебе видео.","I sent you a video.","past","affirmative"],
-["Она сыграла эту песню очень хорошо.","She played this song very well.","past","affirmative"],
-["Я объяснил упражнение ещё раз.","I explained the exercise again.","past","affirmative"],
-["Он сделал большой прогресс.","He made a lot of progress.","past","affirmative"],
-["Мы обсудили его музыкальные цели.","We discussed his musical goals.","past","affirmative"],
-["Я услышал эту песню по радио.","I heard this song on the radio.","past","affirmative"],
-["Мой ученик пришёл на урок вовремя.","My student came to the lesson on time.","past","affirmative"],
-// Past negative
-["Я не работал вчера.","I didn't work yesterday.","past","negative"],
-["Он не понял объяснение.","He didn't understand the explanation.","past","negative"],
-["Мы не закончили упражнение.","We didn't finish the exercise.","past","negative"],
-["Она не практиковалась на этой неделе.","She didn't practice this week.","past","negative","She didn't practice this week."],
-["Я не видел твоё сообщение.","I didn't see your message.","past","negative"],
-["Мой ученик не сделал домашнее задание.","My student didn't do the homework.","past","negative"],
-// Past questions
-["Ты занимался вчера?","Did you practice yesterday?","past","question","Did you practice yesterday?"],
-["Ты видел моё сообщение?","Did you see my message?","past","question"],
-["Он выучил эту песню?","Did he learn this song?","past","question"],
-["Вы хорошо провели урок?","Did you have a good lesson?","past","question"],
-["Она пришла вовремя?","Did she arrive on time?","past","question"],
-["Ты отправил домашнее задание?","Did you send the homework?","past","question"],
-// Future affirmative
-["Завтра я проведу урок онлайн.","I will teach a lesson online tomorrow.","future","affirmative","I'll teach a lesson online tomorrow."],
-["Мы начнём с простого упражнения.","We will start with a simple exercise.","future","affirmative","We'll start with a simple exercise."],
-["Я отправлю тебе материалы после урока.","I will send you the materials after the lesson.","future","affirmative","I'll send you the materials after the lesson."],
-["Ты быстро освоишь этот аккорд.","You will learn this chord quickly.","future","affirmative","You'll learn this chord quickly."],
-["На следующей неделе мы разучим новую песню.","We will learn a new song next week.","future","affirmative","We'll learn a new song next week."],
-["Я помогу тебе с этим упражнением.","I will help you with this exercise.","future","affirmative","I'll help you with this exercise."],
-// Future negative
-["Завтра у меня не будет уроков.","I won't have lessons tomorrow.","future","negative","I will not have lessons tomorrow."],
-["Мы не будем торопиться.","We won't rush.","future","negative","We will not rush."],
-["Я не забуду отправить тебе видео.","I won't forget to send you the video.","future","negative","I will not forget to send you the video."],
-["Он не будет заниматься сегодня.","He won't practice today.","future","negative","He will not practice today.","He won't practice today."],
-// Future questions
-["Ты будешь заниматься сегодня?","Will you practice today?","future","question","Will you practice today?"],
-["Мы начнём сейчас?","Will we start now?","future","question"],
-["Ты отправишь мне запись?","Will you send me the recording?","future","question"],
-["Он придёт на следующий урок?","Will he come to the next lesson?","future","question"],
-["Ты сможешь сыграть эту песню?","Will you be able to play this song?","future","question"],
-// Useful everyday and teaching sentences, distributed among tenses
-["Я часто слушаю подкасты.","I often listen to podcasts.","present","affirmative"],
-["Я люблю обсуждать музыку.","I enjoy discussing music.","present","affirmative"],
-["Ты понимаешь, что я имею в виду?","Do you understand what I mean?","present","question"],
-["Я не уверен в этом.","I'm not sure about that.","present","negative"],
-["Вчера я долго гулял.","I went for a long walk yesterday.","past","affirmative"],
-["Я купил новую камеру.","I bought a new camera.","past","affirmative"],
-["Ты когда-нибудь пробовал это приложение?","Have you ever tried this app?","past","question"],
-["Я не ожидал такого результата.","I didn't expect this result.","past","negative"],
-["Я скоро вернусь.","I will be back soon.","future","affirmative"],
-["Думаю, тебе понравится эта песня.","I think you'll like this song.","future","affirmative"],
-["Мы поговорим об этом позже.","We'll talk about it later.","future","affirmative"],
-["Ты будешь свободен в пятницу?","Will you be free on Friday?","future","question"],
-["Я не смогу провести урок в воскресенье.","I won't be able to teach on Sunday.","future","negative"],
-["Она обычно играет эту часть медленно.","She usually plays this part slowly.","present","affirmative"],
-["Попробуй сыграть ещё раз.","Try playing it again.","present","affirmative"],
-["Ты можешь сыграть это медленнее?","Can you play it more slowly?","present","question"],
-["Я покажу тебе другой способ.","I'll show you another way.","future","affirmative"],
-["Ты хорошо справился сегодня.","You did a great job today.","past","affirmative"],
-["Я заметил, что твой ритм стал лучше.","I noticed that your rhythm got better.","past","affirmative"],
-["Мы можем попробовать другую аппликатуру.","We can try a different fingering.","present","affirmative"],
-["Не волнуйся, мы будем двигаться постепенно.","Don't worry, we'll take it step by step.","future","affirmative"],
-["Я обычно заканчиваю урок короткой песней.","I usually finish the lesson with a short song.","present","affirmative"],
-["Ты хочешь продолжить эту тему?","Do you want to continue with this topic?","present","question"],
-["Я подготовлю для тебя новый план.","I'll prepare a new plan for you.","future","affirmative"],
-["Он не занимался на прошлой неделе.","He didn't practice last week.","past","negative"],
-["Я каждый день проверяю домашнее задание.","I check the homework every day.","present","affirmative"],
-["Она всегда внимательно слушает объяснения.","She always listens carefully to the explanations.","present","affirmative"],
-["Мы не начинаем урок без разминки.","We don't start the lesson without a warm-up.","present","negative"],
-["Твой ученик играет на гитаре каждый день?","Does your student play guitar every day?","present","question"],
-["Я вчера записал короткое видео.","I recorded a short video yesterday.","past","affirmative"],
-["Мы не обсуждали эту песню на прошлом уроке.","We didn't discuss this song in the last lesson.","past","negative"],
-["Ты вчера занимался с метрономом?","Did you practice with a metronome yesterday?","past","question"],
-["На следующем уроке мы повторим эти аккорды.","We will review these chords in the next lesson.","future","affirmative","We'll review these chords in the next lesson."],
-["Я не буду торопить тебя.","I won't rush you.","future","negative","I will not rush you."],
-["Ты будешь практиковать это упражнение дома?","Will you practice this exercise at home?","future","question"],
-["Они начнут новую песню на следующей неделе.","They will start a new song next week.","future","affirmative","They'll start a new song next week."],
-["Мои ученики часто задают хорошие вопросы.","My students often ask good questions.","present","affirmative"]
+["Я не покупаю ноты.","I don't buy sheet music.","present","negative"],
+["Они не слушают подкасты.","They don't listen to podcasts.","present","negative"],
+["Мой ученик не понимает ритм.","My student doesn't understand rhythm.","present","negative"],
+["Ты преподаёшь музыку?","Do you teach music?","present","question"],
+["Она играет эту песню?","Does she play this song?","present","question"],
+["Они практикуют аккорды?","Do they practice chords?","present","question"],
+["Твой ученик читает ноты?","Does your student read music?","present","question"],
+["Вы используете метроном?","Do you use a metronome?","present","question"],
+["Он записывает уроки?","Does he record lessons?","present","question"],
+["Мы начинаем урок?","Do we start the lesson?","present","question"],
+["Ты знаешь этот аккорд?","Do you know this chord?","present","question"],
+["Она слушает эту запись?","Does she listen to this recording?","present","question"],
+["Твои ученики учат песни?","Do your students learn songs?","present","question"],
+["Я провёл урок.","I taught a lesson.","past","affirmative"],
+["Она выучила песню.","She learned the song.","past","affirmative"],
+["Мы повторили аккорды.","We reviewed the chords.","past","affirmative"],
+["Мой ученик сыграл мелодию.","My student played a melody.","past","affirmative"],
+["Он отправил запись.","He sent a recording.","past","affirmative"],
+["Я купил гитару.","I bought a guitar.","past","affirmative"],
+["Они посмотрели видео.","They watched a video.","past","affirmative"],
+["Ты сыграл эту песню.","You played this song.","past","affirmative"],
+["Она объяснила упражнение.","She explained the exercise.","past","affirmative"],
+["Мы обсудили расписание.","We discussed the schedule.","past","affirmative"],
+["Мои ученики выучили аккорды.","My students learned the chords.","past","affirmative"],
+["Я услышал новую песню.","I heard a new song.","past","affirmative"],
+["Я не провёл урок.","I didn't teach a lesson.","past","negative"],
+["Она не выучила песню.","She didn't learn the song.","past","negative"],
+["Мы не повторили аккорды.","We didn't review the chords.","past","negative"],
+["Он не отправил запись.","He didn't send the recording.","past","negative"],
+["Они не посмотрели видео.","They didn't watch the video.","past","negative"],
+["Ты не сделал упражнение.","You didn't do the exercise.","past","negative"],
+["Мой ученик не сыграл мелодию.","My student didn't play the melody.","past","negative"],
+["Я не купил ноты.","I didn't buy sheet music.","past","negative"],
+["Она не объяснила правило.","She didn't explain the rule.","past","negative"],
+["Мы не начали урок.","We didn't start the lesson.","past","negative"],
+["Ты провёл урок?","Did you teach a lesson?","past","question"],
+["Она выучила песню?","Did she learn the song?","past","question"],
+["Они повторили аккорды?","Did they review the chords?","past","question"],
+["Он отправил видео?","Did he send the video?","past","question"],
+["Твой ученик сделал упражнение?","Did your student do the exercise?","past","question"],
+["Вы посмотрели запись?","Did you watch the recording?","past","question"],
+["Мы обсудили расписание?","Did we discuss the schedule?","past","question"],
+["Ты купил гитару?","Did you buy a guitar?","past","question"],
+["Она сыграла мелодию?","Did she play the melody?","past","question"],
+["Они начали урок?","Did they start the lesson?","past","question"],
+["Я похвалил ученика.","I praised the student.","past","affirmative"],
+["Я проведу урок.","I will teach a lesson.","future","affirmative"],
+["Она выучит песню.","She will learn the song.","future","affirmative"],
+["Мы повторим аккорды.","We will review the chords.","future","affirmative"],
+["Мои ученики сыграют мелодию.","My students will play a melody.","future","affirmative"],
+["Он отправит запись.","He will send the recording.","future","affirmative"],
+["Ты купишь ноты.","You will buy sheet music.","future","affirmative"],
+["Они посмотрят видео.","They will watch a video.","future","affirmative"],
+["Я объясню упражнение.","I will explain the exercise.","future","affirmative"],
+["Она проверит домашнее задание.","She will check the homework.","future","affirmative"],
+["Мы обсудим расписание.","We will discuss the schedule.","future","affirmative"],
+["Твой ученик выучит аккорды.","Your student will learn the chords.","future","affirmative"],
+["Я не проведу урок.","I won't teach a lesson.","future","negative"],
+["Она не выучит песню.","She won't learn the song.","future","negative"],
+["Мы не повторим аккорды.","We won't review the chords.","future","negative"],
+["Он не отправит запись.","He won't send the recording.","future","negative"],
+["Они не посмотрят видео.","They won't watch the video.","future","negative"],
+["Ты не купишь гитару.","You won't buy a guitar.","future","negative"],
+["Мой ученик не сделает упражнение.","My student won't do the exercise.","future","negative"],
+["Я не объясню правило.","I won't explain the rule.","future","negative"],
+["Она не проверит домашнее задание.","She won't check the homework.","future","negative"],
+["Мы не начнём урок.","We won't start the lesson.","future","negative"],
+["Он не сыграет эту песню.","He won't play this song.","future","negative"],
+["Ты проведёшь урок?","Will you teach a lesson?","future","question"],
+["Она выучит песню?","Will she learn the song?","future","question"],
+["Они повторят аккорды?","Will they review the chords?","future","question"],
+["Он отправит видео?","Will he send the video?","future","question"],
+["Твой ученик сделает упражнение?","Will your student do the exercise?","future","question"],
+["Вы посмотрите запись?","Will you watch the recording?","future","question"],
+["Мы обсудим расписание?","Will we discuss the schedule?","future","question"],
+["Ты купишь ноты?","Will you buy sheet music?","future","question"],
+["Она сыграет мелодию?","Will she play the melody?","future","question"],
+["Они начнут урок?","Will they start the lesson?","future","question"],
+["Он похвалит ученика?","Will he praise the student?","future","question"]
 ];
 const verbs=[
 ["быть","be","was / were"],["становиться","become","became"],["начинать","begin","began"],["ломать","break","broke"],["приносить","bring","brought"],["покупать","buy","bought"],["приходить","come","came"],["делать","do","did"],["пить","drink","drank"],["есть","eat","ate"],["чувствовать","feel","felt"],["находить","find","found"],["получать","get","got"],["давать","give","gave"],["идти","go","went"],["иметь","have","had"],["слышать","hear","heard"],["знать","know","knew"],["оставлять","leave","left"],["делать / создавать","make","made"],["платить","pay","paid"],["бежать","run","ran"],["говорить","say","said"],["видеть","see","saw"],["посылать","send","sent"],["сидеть","sit","sat"],["спать","sleep","slept"],["говорить","speak","spoke"],["брать","take","took"],["учить / преподавать","teach","taught"],["думать","think","thought"],["понимать","understand","understood"],["писать","write","wrote"]
 ];
 // Additional natural translations accepted by the answer checker. Index 5 is the sentence about learning chords in lessons.
-const extraAccepted={
-  5:[
-    "We learn new chords in class.",
-    "We learn new chords in classes.",
-    "We learn new chords during lessons.",
-    "We learn new chords during class.",
-    "We learn new chords in our lessons.",
-    "We study new chords in class.",
-    "We study new chords in classes.",
-    "We study new chords during lessons."
-  ],
-  6:[
-    "I explain exercises using simple words.",
-    "I explain exercises in simple terms.",
-    "I explain exercises using simple language.",
-    "I explain the exercises in simple words.",
-    "I explain the exercises using simple words.",
-    "I explain the exercises in simple terms.",
-    "I explain exercises in plain language."
-  ],
-  9:[
-    "He wants to learn to play with his fingers.",
-    "He wants to learn to play using his fingers.",
-    "He wants to learn fingerstyle guitar.",
-    "He wants to learn fingerstyle."
-  ]
-};
+const extraAccepted={};
 const app=$("#app");
 let mode="home",idx=0,filter="all",verbIdx=0,verbChoices=[],wrongRecorded=false;
 function headerStats(){let n=saved.done.length;$("#headerStats").textContent=`${n}/${lessons.length} sentences completed`;}
@@ -218,18 +184,13 @@ return '<div class="grammar-note"><strong>Sentence-building hints</strong>'+matc
 }
 function showHint(){
 const current=lessons[idx], currentTense=current[2], currentType=current[3];
-const tenseRows=[
-{key:"future",name:"Future Simple",q:'<span class="grammar-aux">Will</span> + subject + play?',a:'Subject + <span class="grammar-aux">will</span> + play',n:'Subject + <span class="grammar-aux">won\'t</span> + play'},
+const data=[
 {key:"present",name:"Present Simple",q:'<span class="grammar-aux">Do</span> I / you / we / they play?<br><span class="grammar-aux">Does</span> he / she / it play?',a:'I / you / we / they play<br>He / she / it play<span class="grammar-aux">s</span>',n:'I / you / we / they <span class="grammar-aux">don\'t</span> play<br>He / she / it <span class="grammar-aux">doesn\'t</span> play'},
-{key:"past",name:"Past Simple",q:'<span class="grammar-aux">Did</span> + subject + play?',a:'Subject + play<span class="grammar-aux">ed</span> / V2',n:'Subject + <span class="grammar-aux">didn\'t</span> + play'}
-];
-const typeName=currentType==="question"?"q":currentType==="negative"?"n":"a";
-const rows=tenseRows.map(t=>{
-const cells=[["q",t.q],["a",t.a],["n",t.n]].map(([kind,content])=>`<td class="${t.key===currentTense&&kind===typeName?"active":""}">${content}</td>`).join("");
-return `<tr><th class="hint-tense">${t.name}</th>${cells}</tr>`;
-}).join("");
-const extraNote=idx===5?`<div class="grammar-note"><strong>Phrase: “на уроках”</strong><ul><li><strong>in class</strong> = во время занятия / на уроке. This is the most natural everyday expression.</li><li><strong>in classes</strong> = на занятиях (во множестве разных классов или уроков). Grammatically possible, but less natural for this general meaning.</li><li><strong>during lessons</strong> = во время уроков. Also natural.</li></ul><strong>Word order:</strong> We + learn / study + new chords + in class / during lessons.<br><strong>Articles:</strong> “chords” is plural and general, so no article before “new chords”. “Class” is used in the fixed expression “in class” without an article.</div>`:idx===6?`<div class="grammar-note"><strong>Phrase: “простыми словами”</strong><ul><li><strong>in simple words</strong> = простыми словами.</li><li><strong>using simple words</strong> = используя простые слова.</li><li><strong>in simple terms</strong> = простыми / понятными словами. A very natural expression.</li><li><strong>with simple words</strong> is not the usual English expression here. Use <strong>in</strong> or <strong>using</strong>.</li></ul><strong>Pattern:</strong> I + explain + exercises + in simple words / using simple words.</div>`:idx===9?`<div class="grammar-note"><strong>Phrase: “играть пальцами”</strong><ul><li><strong>play fingerstyle</strong> = играть фингерстайлом, пальцевой техникой. This is the natural guitar term.</li><li><strong>play with your fingers</strong> = играть пальцами. This is a general description and needs a possessive word such as <em>your</em> or <em>his</em>.</li><li><strong>play using your fingers</strong> = играть, используя пальцы. Grammatically correct, but less concise.</li><li><strong>play with fingers</strong> without <em>his / your / the</em> sounds incomplete in this sentence.</li></ul><strong>Useful pattern:</strong> He + wants + to learn + to play / fingerstyle.<br><strong>Remember:</strong> After <em>want</em>, use <em>to + verb</em>: wants to learn, wants to play.</div>`:"";
-$("#hint").innerHTML=`<div class="hint-master-wrap"><table class="hint-master"><thead><tr><th>Tense</th><th>Question</th><th>Affirmative</th><th>Negative</th></tr></thead><tbody>${rows}</tbody></table></div><p class="grammar-note">V1 = base form. V2 = past form. The highlighted cell matches the sentence you are practising. In Present Simple, use -s with he / she / it in affirmative sentences, but use the base verb after does / doesn't.</p>${extraNote}${buildPhraseGuide(current)}`;
+{key:"past",name:"Past Simple",q:'<span class="grammar-aux">Did</span> + subject + V1?',a:'Subject + V2',n:'Subject + <span class="grammar-aux">didn\'t</span> + V1'},
+{key:"future",name:"Future Simple",q:'<span class="grammar-aux">Will</span> + subject + V1?',a:'Subject + <span class="grammar-aux">will</span> + V1',n:'Subject + <span class="grammar-aux">won\'t</span> + V1'}];
+const type=currentType==="question"?"q":currentType==="negative"?"n":"a";
+const rows=data.map(t=>'<tr><th class="hint-tense">'+t.name+'</th>'+[['q',t.q],['a',t.a],['n',t.n]].map(([k,v])=>'<td class="'+(t.key===currentTense&&k===type?'active':'')+'">'+v+'</td>').join('')+'</tr>').join('');
+$("#hint").innerHTML='<div class="hint-master-wrap"><table class="hint-master"><thead><tr><th>Tense</th><th>Question</th><th>Affirmative</th><th>Negative</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="grammar-note">V1 = base form. V2 = past form. After do / does / did / will, use V1. In Present Simple affirmative sentences, add -s to the verb with he / she / it.</p>';
 }
 
 function grammarCell(subjects, phrase, focus=false){
