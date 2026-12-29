@@ -246,7 +246,17 @@ function practice(){let item=lessons[idx];let total=saved.done.length;wrongRecor
 $("#answer").addEventListener("keydown",e=>{if(e.key==="Enter")checkAnswer()});}
 function setFilter(f){filter=f;let candidates=lessons.map((x,i)=>({x,i})).filter(o=>f==="all"||o.x[2]===f);let next=candidates.find(o=>!saved.done.includes(o.i));idx=next?next.i:candidates[0].i;practice();}
 function norm(s){return s.toLowerCase().trim().replace(/[.!?,;:]/g,"").replace(/\s+/g," ").replace(/[’]/g,"'");}
-function checkAnswer(){let val=$("#answer").value.trim();if(!val)return;let item=lessons[idx],accepted=[item[1],...item.slice(4),...(extraAccepted[idx]||[])].map(norm);let fb=$("#feedback");if(accepted.includes(norm(val))){if(!saved.done.includes(idx)){saved.done.push(idx);persist()}fb.className="feedback good";fb.innerHTML=`<strong>✓ Well done!</strong><br>One natural version: ${item[1]}<div class="row" style="margin-top:12px"><button class="btn" onclick="nextSentence()">Next sentence →</button><button class="btn secondary" onclick="home()">Lesson menu</button></div>`;headerStats();}else{if(!wrongRecorded){saved.mistakes++;wrongRecorded=true;persist()}fb.className="feedback bad";fb.innerHTML=`<strong>Not quite. Try again.</strong><br>Your answer may be understandable, but it isn't in the accepted alternatives yet. Use Hint to review the grammar and phrasing.`;$("#answer").focus();}}
+function answerDiagnostic(value,item){
+const v=norm(value);
+if(/\bmy lesson are online\b/.test(v)||/\bmy lessons is online\b/.test(v)){
+return "<strong>Subject-verb agreement:</strong> “lessons” is plural, so use <strong>are</strong>. “lesson” is singular, so use <strong>is</strong>.<br>Plural: My lessons are online.<br>Singular: My lesson is online.";
+}
+if(/\bmy lesson are\b/.test(v)||/\bmy lessons is\b/.test(v)){
+return "<strong>Subject-verb agreement:</strong> Check whether your subject is singular or plural. Use <strong>is</strong> with a singular noun (lesson) and <strong>are</strong> with a plural noun (lessons).";
+}
+return "Your answer may be understandable, but it is not in the accepted alternatives yet. Use Hint to review the grammar and phrasing.";
+}
+function checkAnswer(){let val=$("#answer").value.trim();if(!val)return;let item=lessons[idx],accepted=[item[1],...item.slice(4),...(extraAccepted[idx]||[])].map(norm);let fb=$("#feedback");if(accepted.includes(norm(val))){if(!saved.done.includes(idx)){saved.done.push(idx);persist()}fb.className="feedback good";fb.innerHTML=`<strong>✓ Well done!</strong><br>One natural version: ${item[1]}<div class="row" style="margin-top:12px"><button class="btn" onclick="nextSentence()">Next sentence →</button><button class="btn secondary" onclick="home()">Lesson menu</button></div>`;headerStats();}else{if(!wrongRecorded){saved.mistakes++;wrongRecorded=true;persist()}fb.className="feedback bad";fb.innerHTML=`<strong>Not quite. Try again.</strong><br>${answerDiagnostic(val,item)}`;$("#answer").focus();}}
 function nextSentence(){let start=idx;for(let k=1;k<=lessons.length;k++){let j=(start+k)%lessons.length;if((filter==="all"||lessons[j][2]===filter)&&!saved.done.includes(j)){idx=j;practice();return;}}fbDone();}
 function fbDone(){app.innerHTML=`<div class="panel"><div class="eyebrow">Lesson complete</div><h1>Well done!</h1><p>You have completed all sentences in this lesson.</p><button class="btn" onclick="home()">Back to lesson menu</button></div>`;}
 const phraseGuideRules=[
