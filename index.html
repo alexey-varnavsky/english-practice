@@ -27,6 +27,16 @@ h1{font-size:clamp(27px,5vw,38px);line-height:1.15;margin:8px 0 10px}h2{font-siz
 .hint{color:var(--muted);font-size:14px}.progressbar{height:7px;background:#1e2b21;border-radius:9px;overflow:hidden;margin:12px 0}.progressbar span{display:block;height:100%;background:var(--green);width:0}
 table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px;table-layout:auto;border:1px solid #39433c}th,td{padding:8px 10px;text-align:left;vertical-align:middle;border:1px solid #39433c}th{background:#19221b;color:#b9c8bd;font-weight:650}td{background:#0c120e;color:#dce5de}tbody tr:nth-child(even) td{background:#101812}.grammar-word{color:#70d68b;font-weight:750}.grammar-aux{color:#e5bd68;font-weight:750}.grammar-subject{color:#83b9ef;font-weight:750}.grammar-note{font-size:12px;color:var(--muted)}.table-wrap{width:100%;overflow-x:auto}.table-wrap table{min-width:490px} .hint-table td:first-child{white-space:nowrap;color:#b9c8bd} .hint-table .grammar-word{color:#70d68b}
 .tag{display:inline-block;color:#aee7ba;background:#173421;border-radius:6px;padding:2px 7px;font-size:12px}
+/* One combined reference table shown by the Hint button */
+.hint-master-wrap{width:100%;overflow-x:auto;margin-top:10px}
+.hint-master{width:100%;min-width:560px;border-collapse:collapse;table-layout:fixed;font-size:12px;background:#202020}
+.hint-master th,.hint-master td{border:1px solid #626a65;padding:9px 8px;text-align:left;vertical-align:middle;color:#f1f1f1;background:#202020}
+.hint-master thead th{text-align:center;background:#292929}
+.hint-master .hint-tense{width:105px;color:#d7dfd9;font-size:12px}
+.hint-master td.active{background:#c9ffd0;color:#111}
+.hint-master td.active .grammar-aux{color:#d92727}
+@media(max-width:520px){.hint-master{font-size:11px}.hint-master th,.hint-master td{padding:7px 5px}}
+
 /* Polyglot-style grammar reference */
 .grammar-legend{display:flex;gap:8px 14px;flex-wrap:wrap;margin:12px 0 18px}
 .grammar-legend span{font-size:11px;color:var(--muted);display:inline-flex;align-items:center;gap:5px}
@@ -206,7 +216,20 @@ function norm(s){return s.toLowerCase().trim().replace(/[.!?,]/g,"").replace(/\s
 function checkAnswer(){let val=$("#answer").value.trim();if(!val)return;let item=lessons[idx],accepted=[item[1],...item.slice(4)].map(norm);let fb=$("#feedback");if(accepted.includes(norm(val))){if(!saved.done.includes(idx)){saved.done.push(idx);persist()}fb.className="feedback good";fb.innerHTML=`<strong>✓ Well done!</strong><br>${item[1]}<div class="row" style="margin-top:12px"><button class="btn" onclick="nextSentence()">Next sentence →</button><button class="btn secondary" onclick="home()">Lesson menu</button></div>`;headerStats();}else{if(!wrongRecorded){saved.mistakes++;wrongRecorded=true;persist()}fb.className="feedback bad";fb.innerHTML=`<strong>Not quite. Try again.</strong><br>Use the Hint button to check the part of the sentence that may need correcting. Try again without looking at the answer.`;$("#answer").focus();}}
 function nextSentence(){let start=idx;for(let k=1;k<=lessons.length;k++){let j=(start+k)%lessons.length;if((filter==="all"||lessons[j][2]===filter)&&!saved.done.includes(j)){idx=j;practice();return;}}fbDone();}
 function fbDone(){app.innerHTML=`<div class="panel"><div class="eyebrow">Lesson complete</div><h1>Well done!</h1><p>You have completed all sentences in this lesson.</p><button class="btn" onclick="home()">Back to lesson menu</button></div>`;}
-function showHint(){let x=lessons[idx],tense=x[2],type=x[3];let rows=tense==='present'?[['Affirmative','Subject + V1','She <span class="grammar-word">plays</span>'],['Negative','Subject + <span class="grammar-aux">do/does not</span> + V1','She <span class="grammar-aux">does not</span> <span class="grammar-word">play</span>'],['Question','<span class="grammar-aux">Do/Does</span> V1?','<span class="grammar-aux">Does</span> she <span class="grammar-word">play</span>?']]:tense==='past'?[['Affirmative','Subject + V2','She <span class="grammar-word">played</span>'],['Negative','Subject + <span class="grammar-aux">did not</span> + V1','She <span class="grammar-aux">did not</span> <span class="grammar-word">play</span>'],['Question','<span class="grammar-aux">Did</span> V1?','<span class="grammar-aux">Did</span> she <span class="grammar-word">play</span>?']]:[['Affirmative','Subject + <span class="grammar-aux">will</span> + V1','She <span class="grammar-aux">will</span> <span class="grammar-word">play</span>'],['Negative','Subject + <span class="grammar-aux">will not</span> + V1','She <span class="grammar-aux">will not</span> <span class="grammar-word">play</span>'],['Question','<span class="grammar-aux">Will</span> V1?','<span class="grammar-aux">Will</span> she <span class="grammar-word">play</span>?']];let focus=rows.find(r=>r[0].toLowerCase()===(type==='question'?'question':type==='negative'?'negative':'affirmative'));let note=tense==='present'?'Remember: he / she / it takes -s in affirmative sentences. After does / doesn’t, use the base verb.':tense==='past'?'After did / didn’t, always use the base verb (V1), not V2.':'After will / won’t, use the base verb (V1).';$("#hint").innerHTML=`<div class="table-wrap"><table class="hint-table"><thead><tr><th>Form</th><th>Structure</th><th>Example</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div><p class="grammar-note">${note}</p><p class="grammar-note">Focus on the <strong>${type}</strong> form in this sentence.</p>`;}
+function showHint(){
+const current=lessons[idx], currentTense=current[2], currentType=current[3];
+const tenseRows=[
+{key:"future",name:"Future Simple",q:'<span class="grammar-aux">Will</span> + subject + play?',a:'Subject + <span class="grammar-aux">will</span> + play',n:'Subject + <span class="grammar-aux">won\'t</span> + play'},
+{key:"present",name:"Present Simple",q:'<span class="grammar-aux">Do</span> I / you / we / they play?<br><span class="grammar-aux">Does</span> he / she / it play?',a:'I / you / we / they play<br>He / she / it play<span class="grammar-aux">s</span>',n:'I / you / we / they <span class="grammar-aux">don\'t</span> play<br>He / she / it <span class="grammar-aux">doesn\'t</span> play'},
+{key:"past",name:"Past Simple",q:'<span class="grammar-aux">Did</span> + subject + play?',a:'Subject + play<span class="grammar-aux">ed</span> / V2',n:'Subject + <span class="grammar-aux">didn\'t</span> + play'}
+];
+const typeName=currentType==="question"?"q":currentType==="negative"?"n":"a";
+const rows=tenseRows.map(t=>{
+const cells=[["q",t.q],["a",t.a],["n",t.n]].map(([kind,content])=>`<td class="${t.key===currentTense&&kind===typeName?"active":""}">${content}</td>`).join("");
+return `<tr><th class="hint-tense">${t.name}</th>${cells}</tr>`;
+}).join("");
+$("#hint").innerHTML=`<div class="hint-master-wrap"><table class="hint-master"><thead><tr><th>Tense</th><th>Question</th><th>Affirmative</th><th>Negative</th></tr></thead><tbody>${rows}</tbody></table></div><p class="grammar-note">V1 = base form. V2 = past form. The highlighted cell matches the sentence you are practising. In Present Simple, use -s with he / she / it in affirmative sentences, but use the base verb after does / doesn't.</p>`;
+}
 
 function grammarCell(subjects, phrase, focus=false){
 return '<td class="'+(focus?'focus':'')+'"><span class="pronouns">'+subjects+'</span>'+phrase+'</td>';
