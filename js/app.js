@@ -3,18 +3,16 @@ const saved=JSON.parse(localStorage.getItem('ep-progress')||'{"done":[],"verbsDo
 function persist(){localStorage.setItem('ep-progress',JSON.stringify(saved));}
 const lessons=[
 // Present Simple: affirmative
-["Я преподаю гитару онлайн.","I teach guitar online.","present","affirmative"],
-["Я обычно начинаю урок с разминки.","I usually start the lesson with a warm-up.","present","affirmative"],
-["Мои ученики практикуются дома.","My students practice at home.","present","affirmative","My students practice at home."],
-["Я отправляю домашнее задание после урока.","I send homework after the lesson.","present","affirmative"],
-["Она играет эту песню очень хорошо.","She plays this song very well.","present","affirmative"],
-["Мы изучаем новые аккорды на уроках.","We learn new chords in lessons.","present","affirmative"],
-["Я объясняю упражнения простыми словами.","I explain exercises in simple words.","present","affirmative"],
-["Мой ученик часто задаёт вопросы.","My student often asks questions.","present","affirmative"],
-["Я работаю со взрослыми начинающими.","I work with adult beginners.","present","affirmative"],
-["Он хочет научиться играть пальцами.","He wants to learn fingerstyle.","present","affirmative"],
-["Я обычно даю ученикам короткие упражнения.","I usually give students short exercises.","present","affirmative"],
-["Мои уроки проходят онлайн.","My lessons are online.","present","affirmative","My lessons take place online.","My classes are online.","I teach my lessons online."],
+["Я преподаю гитару.","I teach guitar.","present","affirmative"],
+["Я не преподаю гитару.","I don't teach guitar.","present","negative"],
+["Ты преподаёшь гитару?","Do you teach guitar?","present","question"],
+["Я преподавал гитару.","I taught guitar.","past","affirmative"],
+["Я не преподавал гитару.","I didn't teach guitar.","past","negative"],
+["Ты преподавал гитару?","Did you teach guitar?","past","question"],
+["Я буду преподавать гитару.","I will teach guitar.","future","affirmative","I'll teach guitar."],
+["Я не буду преподавать гитару.","I won't teach guitar.","future","negative","I will not teach guitar."],
+["Ты будешь преподавать гитару?","Will you teach guitar?","future","question"],
+["Он преподаёт гитару.","He teaches guitar.","present","affirmative"],
 // Present negative
 ["Я не преподаю фортепиано.","I don't teach piano.","present","negative"],
 ["Мои ученики не всегда занимаются каждый день.","My students don't always practice every day.","present","negative","My students don't always practice every day."],
