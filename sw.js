@@ -1,7 +1,9 @@
-const CACHE_NAME = "english-practice-v1";
+const CACHE_NAME = "english-practice-v2";
 const APP_FILES = [
   "./",
   "./index.html",
+  "./css/style.css",
+  "./js/app.js",
   "./manifest.json",
   "./icon-192.svg",
   "./icon-512.svg"
