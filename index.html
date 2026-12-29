@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080d09">
+<link rel="manifest" href="./manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="English Practice">
+<link rel="icon" href="./icon-192.svg" type="image/svg+xml">
 <title>English Practice</title>
 <style>
 :root{--bg:#080d09;--panel:#111b14;--panel2:#17251b;--green:#58c878;--green2:#2f8f4d;--text:#edf5ef;--muted:#9aab9e;--line:#26392b;--red:#ef7777;--amber:#e7b65d}
@@ -271,6 +276,15 @@ function verbQuestion(){let v=verbs[verbIdx%verbs.length];let pool=verbs.filter(
 function checkVerb(c){let v=verbs[verbIdx%verbs.length],fb=$("#verbFeedback");if(c===v[2]){if(!saved.verbsDone.includes(verbIdx%verbs.length))saved.verbsDone.push(verbIdx%verbs.length);persist();fb.className="feedback good";fb.innerHTML=`✓ Correct! <strong>${v[1]} → ${v[2]}</strong><br><button class="btn" style="margin-top:12px" onclick="verbIdx++;verbQuestion()">Next verb →</button>`;}else{fb.className="feedback bad";fb.innerHTML=`Not quite. Try again. Remember: ${v[1]} is the base form.`;}}
 function showWords(){app.innerHTML=`<button class="back" onclick="home()">← Back to lesson</button><div class="eyebrow">Useful vocabulary</div><h1>Words for your teaching work</h1><p>Starter collection. We will expand this with useful phrases for praise, feedback and instructions.</p><div class="panel"><div class="table-wrap"><table><tr><th>English</th><th>Russian</th></tr>${[["Good job!","Отличная работа!"],["That's much better.","Так гораздо лучше."],["You're getting better.","У тебя получается всё лучше."],["Try it more slowly.","Попробуй сыграть медленнее."],["Let's try that again.","Давай попробуем ещё раз."],["Keep going.","Продолжай."],["That sounded smoother.","Это прозвучало плавнее."],["You got it!","У тебя получилось!"],["Relax your hand.","Расслабь кисть."],["Let's take it step by step.","Давай двигаться постепенно."]].map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`).join("")}</table></div></div>`;}
 home();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch((error) => {
+      console.error("Service worker registration failed:", error);
+    });
+  });
+}
 </script>
 </body>
 </html>
