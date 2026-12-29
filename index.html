@@ -27,24 +27,26 @@ h1{font-size:clamp(27px,5vw,38px);line-height:1.15;margin:8px 0 10px}h2{font-siz
 .hint{color:var(--muted);font-size:14px}.progressbar{height:7px;background:#1e2b21;border-radius:9px;overflow:hidden;margin:12px 0}.progressbar span{display:block;height:100%;background:var(--green);width:0}
 table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px;table-layout:auto;border:1px solid #39433c}th,td{padding:8px 10px;text-align:left;vertical-align:middle;border:1px solid #39433c}th{background:#19221b;color:#b9c8bd;font-weight:650}td{background:#0c120e;color:#dce5de}tbody tr:nth-child(even) td{background:#101812}.grammar-word{color:#70d68b;font-weight:750}.grammar-aux{color:#e5bd68;font-weight:750}.grammar-subject{color:#83b9ef;font-weight:750}.grammar-note{font-size:12px;color:var(--muted)}.table-wrap{width:100%;overflow-x:auto}.table-wrap table{min-width:490px} .hint-table td:first-child{white-space:nowrap;color:#b9c8bd} .hint-table .grammar-word{color:#70d68b}
 .tag{display:inline-block;color:#aee7ba;background:#173421;border-radius:6px;padding:2px 7px;font-size:12px}
-/* Compact Polyglot-inspired grammar tables */
-.grammar-form{margin:12px 0 18px}
-.grammar-form h3{font-size:15px;margin:0 0 7px;color:var(--text)}
-.grammar-table{width:100%;border-collapse:collapse;table-layout:fixed;margin:0;background:#202020;border:1px solid #777;font-size:13px}
-.grammar-table th,.grammar-table td{border:1px solid #777;padding:8px 9px;text-align:left;vertical-align:middle;background:#202020;color:#f1f1f1}
-.grammar-table th{font-weight:600;text-align:center;color:#e7e7e7;background:#292929}
-.grammar-table td.active{background:#c9ffd0;color:#171717}
-.grammar-table .pronouns{display:block;color:#858585;font-style:italic;line-height:1.25;margin-bottom:3px;white-space:pre-line}
-.grammar-table .aux{color:#ff3030;font-weight:700}
-.grammar-table .verb{color:inherit;font-weight:500}
-.grammar-table td.active .pronouns{color:#6f8974}
-.grammar-table td.active .aux{color:#e32222}
-.grammar-example{font-size:12px;color:var(--muted);margin:7px 2px 0}
-.grammar-legend{display:flex;gap:7px 13px;flex-wrap:wrap;margin:12px 0 16px}
+/* Polyglot-style grammar reference */
+.grammar-legend{display:flex;gap:8px 14px;flex-wrap:wrap;margin:12px 0 18px}
 .grammar-legend span{font-size:11px;color:var(--muted);display:inline-flex;align-items:center;gap:5px}
 .grammar-legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
-.grammar-legend .l-subject{background:#858585}.grammar-legend .l-aux{background:#ff3030}.grammar-legend .l-verb{background:#f1f1f1}.grammar-legend .l-focus{background:#c9ffd0;border:1px solid #8bc995}
-@media(max-width:520px){.grammar-table{font-size:12px}.grammar-table th,.grammar-table td{padding:7px 5px}.grammar-example{font-size:11px}}
+.grammar-legend .l-pronoun{background:#858585}.grammar-legend .l-aux{background:#ff3030}.grammar-legend .l-focus{background:#c9ffd0}
+.grammar-tense{margin:18px 0 25px}
+.grammar-tense h2{font-size:19px;margin:0 0 5px}
+.grammar-tense>p{font-size:13px;margin:0 0 10px}
+.grammar-table{width:100%;border-collapse:collapse;table-layout:fixed;margin:0;background:#202020;border:1px solid #777;font-size:13px}
+.grammar-table th,.grammar-table td{border:1px solid #777;padding:8px 7px;text-align:left;vertical-align:middle;background:#202020;color:#f1f1f1}
+.grammar-table th{font-weight:600;text-align:center;color:#eee;background:#292929}
+.grammar-table .pronouns{display:block;color:#858585;font-style:italic;line-height:1.22;margin-bottom:3px}
+.grammar-table .aux{color:#ff3030;font-weight:750}
+.grammar-table .verb{color:#f1f1f1;font-weight:500}
+.grammar-table .ending{color:#ff3030;font-weight:800}
+.grammar-table td.focus{background:#c9ffd0;color:#171717}
+.grammar-table td.focus .pronouns{color:#718777}
+.grammar-table td.focus .verb{color:#171717}
+.grammar-example{font-size:12px;color:var(--muted);margin:7px 2px 0}
+@media(max-width:520px){.grammar-table{font-size:11px}.grammar-table th,.grammar-table td{padding:7px 4px}.grammar-example{font-size:11px}}
 
 .word{font-weight:750;color:var(--green)}.small{font-size:13px;color:var(--muted)}
 .choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}.choice{padding:15px;border-radius:11px;border:1px solid var(--line);background:#111b14;color:var(--text);font-size:18px}.choice:hover{border-color:var(--green)}
@@ -206,45 +208,39 @@ function nextSentence(){let start=idx;for(let k=1;k<=lessons.length;k++){let j=(
 function fbDone(){app.innerHTML=`<div class="panel"><div class="eyebrow">Lesson complete</div><h1>Well done!</h1><p>You have completed all sentences in this lesson.</p><button class="btn" onclick="home()">Back to lesson menu</button></div>`;}
 function showHint(){let x=lessons[idx],tense=x[2],type=x[3];let rows=tense==='present'?[['Affirmative','Subject + V1','She <span class="grammar-word">plays</span>'],['Negative','Subject + <span class="grammar-aux">do/does not</span> + V1','She <span class="grammar-aux">does not</span> <span class="grammar-word">play</span>'],['Question','<span class="grammar-aux">Do/Does</span> + subject + V1?','<span class="grammar-aux">Does</span> she <span class="grammar-word">play</span>?']]:tense==='past'?[['Affirmative','Subject + V2','She <span class="grammar-word">played</span>'],['Negative','Subject + <span class="grammar-aux">did not</span> + V1','She <span class="grammar-aux">did not</span> <span class="grammar-word">play</span>'],['Question','<span class="grammar-aux">Did</span> + subject + V1?','<span class="grammar-aux">Did</span> she <span class="grammar-word">play</span>?']]:[['Affirmative','Subject + <span class="grammar-aux">will</span> + V1','She <span class="grammar-aux">will</span> <span class="grammar-word">play</span>'],['Negative','Subject + <span class="grammar-aux">will not</span> + V1','She <span class="grammar-aux">will not</span> <span class="grammar-word">play</span>'],['Question','<span class="grammar-aux">Will</span> + subject + V1?','<span class="grammar-aux">Will</span> she <span class="grammar-word">play</span>?']];let focus=rows.find(r=>r[0].toLowerCase()===(type==='question'?'question':type==='negative'?'negative':'affirmative'));let note=tense==='present'?'Remember: he / she / it takes -s in affirmative sentences. After does / doesn’t, use the base verb.':tense==='past'?'After did / didn’t, always use the base verb (V1), not V2.':'After will / won’t, use the base verb (V1).';$("#hint").innerHTML=`<div class="table-wrap"><table class="hint-table"><thead><tr><th>Form</th><th>Structure</th><th>Example</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div><p class="grammar-note">${note}</p><p class="grammar-note">Focus on the <strong>${type}</strong> form in this sentence.</p>`;}
 
-function grammarForm(title,parts,example,note="",activeIndex=1){
-const headers=["Question","Affirmative","Negative"];
-const aux=parts[1]||"";
-const verb=parts[2]||"play";
-const rest=parts[3]||"";
-const pronouns="I / you / we / they\\nhe / she / it";
-const patterns=[
-'<span class="aux">'+(aux||"Do / Does / Did / Will")+'</span> <span class="pronouns">you / we / they\\nhe / she / it</span> <span class="verb">'+verb+'</span> '+rest,
-'<span class="pronouns">'+pronouns+'</span> '+(aux?'<span class="aux">'+aux+'</span> ':"")+'<span class="verb">'+verb+'</span> '+rest,
-'<span class="pronouns">'+pronouns+'</span> <span class="aux">'+(aux||"don't / doesn't / didn't / won't")+'</span> <span class="verb">'+verb+'</span> '+rest
-];
-const head=headers.map(h=>'<th>'+h+'</th>').join("");
-const cells=patterns.map((p,i)=>'<td class="'+(i===activeIndex?"active":"")+'">'+p+'</td>').join("");
-return '<section class="grammar-form"><h3>'+title+'</h3><div class="table-wrap"><table class="grammar-table"><thead><tr>'+head+'</tr></thead><tbody><tr>'+cells+'</tr></tbody></table></div><p class="grammar-example"><strong>Example:</strong> '+example+(note?' · '+note:"")+'</p></section>';
+function grammarCell(subjects, phrase, focus=false){
+return '<td class="'+(focus?'focus':'')+'"><span class="pronouns">'+subjects+'</span>'+phrase+'</td>';
 }
-function tenseGuide(title,description,forms){
-return '<div class="panel"><h2>'+title+'</h2><p>'+description+'</p>'+forms.map((f,i)=>grammarForm(...f,i)).join("")+'</div>';
+function tenseGuide(title,description,rows,example,note){
+const body=rows.map(r=>'<tr>'+r.join('')+'</tr>').join('');
+return '<section class="grammar-tense"><h2>'+title+'</h2><p>'+description+'</p><div class="table-wrap"><table class="grammar-table"><thead><tr><th>Question</th><th>Affirmative</th><th>Negative</th></tr></thead><tbody>'+body+'</tbody></table></div><p class="grammar-example"><strong>Example:</strong> '+example+(note?' · '+note:'')+'</p></section>';
 }
-function showGrammar(){mode="grammar";app.innerHTML=`
+function showGrammar(){
+mode="grammar";
+const common='<span class="verb">play</span>';
+const basePronouns='I<br>you<br>we<br>they';
+const thirdPronouns='he<br>she<br>it';
+const allPronouns='I<br>you<br>we<br>they<br>he<br>she<br>it';
+app.innerHTML=`
 <button class="back" onclick="home()">← Back to lesson</button>
-<div class="eyebrow">Lesson 1 · Grammar guide</div><h1>Simple tenses</h1><p>Compact reference tables inspired by Polyglot. The green cell marks the sentence form being explained.</p>
-<div class="grammar-legend"><span><i class="l-subject"></i>Subject / pronouns</span><span><i class="l-aux"></i>Auxiliary</span><span><i class="l-verb"></i>Verb</span><span><i class="l-focus"></i>Focus form</span></div>
+<div class="eyebrow">Lesson 1 · Grammar guide</div><h1>Simple tenses</h1>
+<p>Use these tables as a quick reference. Red shows the auxiliary verb or verb ending.</p>
+<div class="grammar-legend"><span><i class="l-pronoun"></i>Subject pronouns</span><span><i class="l-aux"></i>Auxiliary / ending</span><span><i class="l-focus"></i>Highlighted structure</span></div>
 ${tenseGuide("Present Simple","Habits, routines and facts.",[
-["Affirmative",["I / She","—","play / plays","guitar"],"I play guitar. / She plays guitar.","He / she / it: add -s to the verb.",1],
-["Negative",["I / She","don't / doesn't","play","guitar"],"I don't play guitar. / She doesn't play guitar.","After doesn't, use the base verb.",2],
-["Question",["you / she","Do / Does","play","guitar?"],"Do you play guitar? / Does she play guitar?","Do / Does comes before the subject.",0]
-])}
+[grammarCell(basePronouns,'<span class="aux">Do</span> + subject + '+common+'?',true),grammarCell(basePronouns,common),grammarCell(basePronouns,'<span class="aux">don\'t</span> '+common)],
+[grammarCell(thirdPronouns,'<span class="aux">Does</span> + subject + '+common+'?'),grammarCell(thirdPronouns,'<span class="verb">play</span><span class="ending">s</span>'),grammarCell(thirdPronouns,'<span class="aux">doesn\'t</span> '+common)]
+],"Do you play guitar? / Does she play guitar? · I play guitar. / She plays guitar.","After does / doesn't, use the base verb without -s.")
+}
 ${tenseGuide("Past Simple","Completed actions in the past.",[
-["Affirmative",["I / She","—","played / went","yesterday"],"I played yesterday. / She went yesterday.","Use V2: regular -ed or the irregular past form.",1],
-["Negative",["I / She","didn't","play / go","yesterday"],"I didn't play yesterday. / She didn't go yesterday.","After didn't, use V1.",2],
-["Question",["you / she","Did","play / go","yesterday?"],"Did you play yesterday? / Did she go yesterday?","Did comes before the subject; use V1.",0]
-])}
+[grammarCell(allPronouns,'<span class="aux">Did</span> + subject + '+common+'?',true),grammarCell(allPronouns,'<span class="verb">played</span> / went'),grammarCell(allPronouns,'<span class="aux">didn\'t</span> '+common)]
+],"Did you play yesterday? · I played yesterday. / She went yesterday.","After did / didn't, use the base verb (V1).")
+}
 ${tenseGuide("Future Simple","Predictions, decisions and future actions.",[
-["Affirmative",["I / She","will","play","tomorrow"],"I will play tomorrow. / She will play tomorrow.","Will can be shortened to 'll.",1],
-["Negative",["I / She","won't","play","tomorrow"],"I won't play tomorrow.","Won't means will not.",2],
-["Question",["you / she","Will","play","tomorrow?"],"Will you play tomorrow? / Will she play tomorrow?","Will comes before the subject.",0]
-])}
-<div class="panel"><h2>Verb forms</h2><p>V1 = base form · V2 = past form</p><p>Regular verbs: play → played. Irregular verbs: go → went.</p></div>`;}
-
+[grammarCell(allPronouns,'<span class="aux">Will</span> + subject + '+common+'?',true),grammarCell(allPronouns,'<span class="aux">will</span> '+common),grammarCell(allPronouns,'<span class="aux">won\'t</span> '+common)]
+],"Will you play tomorrow? · I will play tomorrow. / She will play tomorrow.","Will not = won't. Will can be shortened to 'll.")
+}
+<section class="grammar-tense"><h2>Verb forms</h2><p>V1 = base form · V2 = past form</p><p class="grammar-example">Regular verbs: play → played. Irregular verbs: go → went.</p></section>`;
+}
 function startVerbs(){mode="verbs";verbIdx=0;verbQuestion();}
 function verbQuestion(){let v=verbs[verbIdx%verbs.length];let pool=verbs.filter((x,i)=>i!==verbIdx%verbs.length).sort(()=>Math.random()-.5).slice(0,3).map(x=>x[2]);verbChoices=[v[2],...pool].sort(()=>Math.random()-.5);app.innerHTML=`
 <button class="back" onclick="home()">← Back to lesson</button><div class="eyebrow">Lesson 1 · Irregular verbs</div><div class="row between"><h1>Choose the past form</h1><span class="tag">${verbIdx+1} / ${verbs.length}</span></div>
