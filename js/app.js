@@ -9,7 +9,75 @@ if (restoreProgress === "alex-lesson1-71") {
 }
 const $=s=>document.querySelector(s);
 const saved=JSON.parse(localStorage.getItem('ep-progress')||'{"done":[],"verbsDone":[],"mistakes":0}');
-function persist(){localStorage.setItem('ep-progress',JSON.stringify(saved));}
+const SYNC_URL = "https://english-practice-sync.varnavsky84.workers.dev/sync";
+let syncPassword = sessionStorage.getItem("ep-sync-password") || "";
+let syncTimer = null;
+function persist(){
+  localStorage.setItem('ep-progress',JSON.stringify(saved));
+  if (syncPassword) {
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(() => pushCloudProgress().catch(error => {
+      console.error("Cloud sync failed:", error);
+      showSyncStatus("Cloud sync failed. Your progress is still saved on this device.");
+    }), 700);
+  }
+}
+function showSyncStatus(message) {
+  const el = document.getElementById("syncStatus");
+  if (el) el.textContent = message;
+}
+async function cloudRequest(method, password, body) {
+  const response = await fetch(SYNC_URL, {
+    method,
+    headers: {
+      "Authorization": `Bearer ${password}`,
+      "Content-Type": "application/json"
+    },
+    ...(body ? { body: JSON.stringify(body) } : {})
+  });
+  if (!response.ok) throw new Error(`Cloud sync returned HTTP ${response.status}`);
+  return response.status === 204 ? null : response.json();
+}
+async function pushCloudProgress() {
+  if (!syncPassword) return;
+  await cloudRequest("PUT", syncPassword, {
+    progress: {
+      done: [...saved.done],
+      verbsDone: [...saved.verbsDone],
+      mistakes: saved.mistakes
+    }
+  });
+  showSyncStatus("Cloud sync is connected. Progress is saved to GitHub.");
+}
+async function connectCloudSync() {
+  const password = prompt("Enter your Cloudflare sync password. It will be kept only for this browser session.");
+  if (!password) return;
+  showSyncStatus("Connecting to cloud storage...");
+  try {
+    const data = await cloudRequest("GET", password);
+    const remote = data && data.progress && data.progress.progress;
+    if (remote) {
+      const remoteDone = Array.isArray(remote.done) ? remote.done : [];
+      const remoteVerbs = Array.isArray(remote.verbsDone) ? remote.verbsDone : [];
+      saved.done = [...new Set([...saved.done, ...remoteDone])].filter(n => Number.isInteger(n) && n >= 0 && n < lessons.length);
+      saved.verbsDone = [...new Set([...saved.verbsDone, ...remoteVerbs])].filter(n => Number.isInteger(n) && n >= 0 && n < verbs.length);
+      saved.mistakes = Math.max(Number(saved.mistakes) || 0, Number(remote.mistakes) || 0);
+    }
+    syncPassword = password;
+    sessionStorage.setItem("ep-sync-password", password);
+    localStorage.setItem("ep-progress", JSON.stringify(saved));
+    await pushCloudProgress();
+    home();
+    showSyncStatus("Cloud sync is connected. Progress is saved to GitHub.");
+    alert("Cloud sync connected. Your local and cloud progress have been merged.");
+  } catch (error) {
+    syncPassword = "";
+    sessionStorage.removeItem("ep-sync-password");
+    showSyncStatus("Could not connect. Check the password and try again.");
+    alert("Could not connect to cloud sync. Check the password and try again. Your local progress has not been changed.");
+    console.error(error);
+  }
+}
 const lessons=[
 ["Я преподаю гитару.","I teach guitar.","present","affirmative"],
 ["Она играет на пианино.","She plays piano.","present","affirmative"],
@@ -202,7 +270,7 @@ function home(){mode="home";headerStats();app.innerHTML=`
 <button class="card" onclick="startVerbs()"><div class="symbol">↔</div><h2>Irregular verbs</h2><p>Practise the second form of common irregular verbs.</p><div class="progress">${saved.verbsDone.length} / ${verbs.length} learned</div></button>
 <button class="card" onclick="showWords()"><div class="symbol">▤</div><h2>Useful phrases</h2><p>Vocabulary for lessons, feedback and everyday communication.</p><div class="progress">Phrase collection</div></button>
 </div>
-<div class="panel"><div class="row between"><h3>Your progress</h3><strong class="word">${Math.round(saved.done.length/lessons.length*100)}%</strong></div><div class="progressbar"><span style="width:${saved.done.length/lessons.length*100}%"></span></div><div class="small">${saved.mistakes} correction attempts recorded. Your progress is saved on this device.</div><div class="backup-tools"><button class="btn secondary" onclick="exportProgress()">Download backup</button><button class="btn ghost" onclick="document.getElementById('progressImport').click()">Import backup</button><input id="progressImport" type="file" accept="application/json,.json" style="display:none" onchange="importProgress(event)"><p class="small">Download a backup regularly and keep it somewhere safe. Importing a backup replaces the progress on this device.</p></div></div>` ;}
+<div class="panel"><div class="row between"><h3>Your progress</h3><strong class="word">${Math.round(saved.done.length/lessons.length*100)}%</strong></div><div class="progressbar"><span style="width:${saved.done.length/lessons.length*100}%"></span></div><div class="small">${saved.mistakes} correction attempts recorded. Your progress is saved on this device.</div><div class="backup-tools"><button class="btn secondary" onclick="connectCloudSync()">Connect cloud sync</button><div id="syncStatus" class="small">${syncPassword ? "Cloud sync is connected for this browser session." : "Cloud sync is not connected in this browser session."}</div><button class="btn secondary" onclick="exportProgress()">Download backup</button><button class="btn ghost" onclick="document.getElementById('progressImport').click()">Import backup</button><input id="progressImport" type="file" accept="application/json,.json" style="display:none" onchange="importProgress(event)"><p class="small">Cloud sync keeps progress in your private GitHub repository. Keep downloading backups as an extra precaution.</p></div></div>` ;}
 function exportProgress(){
 const backup={app:"English Practice",version:1,exportedAt:new Date().toISOString(),progress:{done:[...saved.done],verbsDone:[...saved.verbsDone],mistakes:saved.mistakes}};
 const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
