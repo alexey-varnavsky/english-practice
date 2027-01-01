@@ -1,3 +1,12 @@
+const restoreProgress = new URLSearchParams(location.search).get("restore");
+if (restoreProgress === "alex-lesson1-71") {
+  localStorage.setItem("ep-progress", JSON.stringify({
+    done: Array.from({ length: 71 }, (_, i) => i),
+    verbsDone: [],
+    mistakes: 42
+  }));
+  history.replaceState(null, "", location.pathname);
+}
 const $=s=>document.querySelector(s);
 const saved=JSON.parse(localStorage.getItem('ep-progress')||'{"done":[],"verbsDone":[],"mistakes":0}');
 function persist(){localStorage.setItem('ep-progress',JSON.stringify(saved));}
