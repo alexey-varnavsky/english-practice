@@ -109,7 +109,8 @@ const verbs=[
 // Additional natural translations accepted by the answer checker. Index 5 is the sentence about learning chords in lessons.
 const extraAccepted={
   13: ["They watch a video."],
-  17: ["She doesn't read sheet music.", "She doesn't read notes."]
+  17: ["She doesn't read sheet music.", "She doesn't read notes."],
+  27: ["Does your student read sheet music?"]
 };
 const app=$("#app");
 let mode="home",idx=0,filter="all",verbIdx=0,verbChoices=[],wrongRecorded=false;
