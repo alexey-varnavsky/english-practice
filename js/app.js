@@ -202,7 +202,27 @@ function home(){mode="home";headerStats();app.innerHTML=`
 <button class="card" onclick="startVerbs()"><div class="symbol">↔</div><h2>Irregular verbs</h2><p>Practise the second form of common irregular verbs.</p><div class="progress">${saved.verbsDone.length} / ${verbs.length} learned</div></button>
 <button class="card" onclick="showWords()"><div class="symbol">▤</div><h2>Useful phrases</h2><p>Vocabulary for lessons, feedback and everyday communication.</p><div class="progress">Phrase collection</div></button>
 </div>
-<div class="panel"><div class="row between"><h3>Your progress</h3><strong class="word">${Math.round(saved.done.length/lessons.length*100)}%</strong></div><div class="progressbar"><span style="width:${saved.done.length/lessons.length*100}%"></span></div><div class="small">${saved.mistakes} correction attempts recorded. Your progress is saved on this device.</div></div>`;}
+<div class="panel"><div class="row between"><h3>Your progress</h3><strong class="word">${Math.round(saved.done.length/lessons.length*100)}%</strong></div><div class="progressbar"><span style="width:${saved.done.length/lessons.length*100}%"></span></div><div class="small">${saved.mistakes} correction attempts recorded. Your progress is saved on this device.</div><div class="backup-tools"><button class="btn secondary" onclick="exportProgress()">Download backup</button><button class="btn ghost" onclick="document.getElementById('progressImport').click()">Import backup</button><input id="progressImport" type="file" accept="application/json,.json" style="display:none" onchange="importProgress(event)"><p class="small">Download a backup regularly and keep it somewhere safe. Importing a backup replaces the progress on this device.</p></div></div>` ;}
+function exportProgress(){
+const backup={app:"English Practice",version:1,exportedAt:new Date().toISOString(),progress:{done:[...saved.done],verbsDone:[...saved.verbsDone],mistakes:saved.mistakes}};
+const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
+const url=URL.createObjectURL(blob);const link=document.createElement("a");
+link.href=url;link.download="english-practice-progress-backup.json";
+document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function importProgress(event){
+const file=event.target.files&&event.target.files[0];if(!file)return;
+const reader=new FileReader();
+reader.onload=()=>{try{
+const backup=JSON.parse(reader.result);const p=backup&&backup.progress;
+if(backup.app!=="English Practice"||!p||!Array.isArray(p.done)||!Array.isArray(p.verbsDone)||!Number.isFinite(p.mistakes)||p.mistakes<0||!p.done.every(n=>Number.isInteger(n)&&n>=0&&n<lessons.length)||!p.verbsDone.every(n=>Number.isInteger(n)&&n>=0&&n<verbs.length))throw new Error("Invalid backup");
+if(!confirm("Import this backup? It will replace the progress currently saved on this device."))return;
+saved.done.splice(0,saved.done.length,...new Set(p.done));saved.verbsDone.splice(0,saved.verbsDone.length,...new Set(p.verbsDone));
+saved.mistakes=Math.floor(p.mistakes);persist();home();alert("Progress backup imported successfully.");
+}catch(error){alert("This backup file is invalid or unsupported. Your current progress has not been changed.");}};
+reader.onerror=()=>alert("The backup file could not be read.");
+reader.readAsText(file);event.target.value="";
+}
 function back(){home();}
 function openPractice(){mode="practice";idx=lessons.findIndex((x,i)=>!saved.done.includes(i));if(idx<0)idx=0;filter="all";practice();}
 function practice(){let item=lessons[idx];let total=saved.done.length;wrongRecorded=false;app.innerHTML=`
