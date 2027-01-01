@@ -150,7 +150,7 @@ const extraAccepted={
   64: ["Did she play a melody?"],
   65: ["Did they start a lesson?"],
   66: ["I praised a student."],
-  67: ["I will teach the lesson."],
+  67: ["I will teach the lesson.", "I'll teach a lesson.", "I'll teach the lesson."],
   68: ["She will learn a song."],
   69: ["We will review chords."],
   70: ["My students will play the melody."],
