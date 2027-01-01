@@ -45,7 +45,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  const isAppAsset = /\\/(js\\/app\\.js|css\\/style\\.css)$/.test(url.pathname);
+  const isAppAsset = /\/(js\/app\.js|css\/style\.css)$/.test(url.pathname);
 
   if (isAppAsset) {
     event.respondWith(
