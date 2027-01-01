@@ -111,8 +111,9 @@ const extraAccepted={
   13: ["They watch a video."],
   17: ["She doesn't read sheet music.", "She doesn't read notes."],
   27: ["Does your student read sheet music?"],
-  34: ["I taught the lesson."]
-  37: ["My student played the melody."]
+  34: ["I taught the lesson."],
+  37: ["My student played the melody."],
+  46: ["I didn't teach the lesson.", "I didn't give a lesson."]
 };
 const app=$("#app");
 let mode="home",idx=0,filter="all",verbIdx=0,verbChoices=[],wrongRecorded=false;
