@@ -130,7 +130,7 @@ function practice(){let item=lessons[idx];let total=saved.done.length;wrongRecor
 <div class="eyebrow">Lesson 1 · Sentence practice</div><div class="row between"><h1>Translate the sentence</h1><span class="tag">${idx+1} / ${lessons.length}</span></div>
 <div class="pills"><button class="pill ${filter==='all'?'active':''}" onclick="setFilter('all')">All</button><button class="pill ${filter==='present'?'active':''}" onclick="setFilter('present')">Present</button><button class="pill ${filter==='past'?'active':''}" onclick="setFilter('past')">Past</button><button class="pill ${filter==='future'?'active':''}" onclick="setFilter('future')">Future</button></div>
 <div class="panel"><div class="row between"><span class="tag">${item[2]} · ${item[3]}</span><span class="small">${total} completed</span></div><div class="prompt">${item[0]}</div>
-<input class="answer" id="answer" placeholder="Type your English translation..." autocomplete="off" autocapitalize="off">
+<input class="answer" id="answer" placeholder="Type your English translation..." autocomplete="new-password" autocapitalize="off" spellcheck="false">
 <div class="row between" style="margin-top:14px"><button class="btn" onclick="checkAnswer()">Check answer</button><button class="btn ghost" onclick="showHint()">Hint</button></div><div id="feedback"></div><div id="hint" class="hint"></div></div>
 <div class="progressbar"><span style="width:${total/lessons.length*100}%"></span></div><div class="small">Completed: ${total} · Mistakes: ${saved.mistakes}</div>`;
 $("#answer").addEventListener("keydown",e=>{if(e.key==="Enter")checkAnswer()});}
